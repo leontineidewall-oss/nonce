@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070605"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><link rel="stylesheet" href="/assets/css/nonce.css"><title>NONCE · Docs</title><meta name="description" content="How NONCE works: the draw, the math, the rules, why it is fair, the pot and the API."></head><body>
+<nav class="nav solid" id="nav"><a class="logo" href="/" aria-label="nonce"><i></i>nonce</a><div class="links"><a href="/#chain">The chain</a><a href="/#dice">Replay</a><a href="/#odds">Your odds</a><a href="/#fair">Why it's fair</a><a href="/#draws">Draws</a><a href="/docs">Docs</a><a href="/status">Status</a></div><div class="nr"><span class="clock"><i class="dot"></i><span id="utc">--:--:--</span> UTC</span><a class="btn p sm" href="/#odds">Check your odds</a></div></nav>
+<main class="page"><div class="wrap man">
+<div class="eye"><b>NONCE(7)</b> · the manual</div>
+<h1>nonce</h1><p>Every Bitcoin block, one $NONCE holder takes the pot. The block hash is the dice.</p>
+<div class="toc"><a href="#name">1 name</a><a href="#draw">2 the draw</a><a href="#seq">3 sequence</a><a href="#math">4 the math</a><a href="#rules">5 rules</a><a href="#fair">6 why it's fair</a><a href="#pot">7 the pot</a><a href="#record">8 the record</a><a href="#api">9 public api</a><a href="#limits">10 limits</a></div>
+<h2 id="name">1 · Name</h2><p><b>nonce</b> · a pump.fun coin on Solana, supply 1,000,000,000. Its creator wallet is a keeper. For every Bitcoin block, the keeper claims the creator fees since the last block and pays all of it, in WBTC, to one holder picked by that block's hash, weighted by bag.</p>
+<h2 id="draw">2 · The draw</h2><pre>found      a new Bitcoin block appears (read from mempool.space)
+confirmed  one more block is built on it: 2 confirmations; replaced blocks never roll
+claim      the creator fees since the previous roll (0.30% of every curve trade; PumpSwap creator share after)
+snapshot   every $NONCE wallet with >= 100,000 tokens at the block's time, owners on the ed25519 curve
+roll       u = int(sha256(block_hash)[0:13], 16) / 16^13
+winner     bags laid end to end in address order; the token at u x total wins
+pay        Jupiter swap to WBTC (>= 97% of market value), one transfer, memo "nonce · block n"</pre>
+<h2 id="seq">3 · Sequence</h2><pre>  BITCOIN          KEEPER            PUMP.FUN         SOLANA RPC        JUPITER          WINNER
+     |  block n        |                  |                 |                 |                |
+     |---------------->|                  |                 |                 |                |
+     |  block n+1      | (n is 2 deep)    |                 |                 |                |
+     |---------------->|--- claim fees -->|                 |                 |                |
+     |                 |--- snapshot holders -------------->|                 |                |
+     |                 |  roll = sha256(hash of n)          |                 |                |
+     |                 |--- SOL -> WBTC (>= 97%) ---------------------------->|                |
+     |                 |--- WBTC, memo "nonce · block n" ------------------------------------>|
+     |                 |--- publish: block, hash, roll, snapshot, tx                          |</pre>
+<h2 id="math">4 · The math</h2><p>The roll is the first 13 hex digits of <b>sha256(block hash)</b> (the hash as its 64-character hex string), divided by 16<sup>13</sup>. 13 hex digits are 52 bits, which a JavaScript number holds exactly. The winner is the wallet whose range [start, start + bag) contains <b>u × total eligible tokens</b>, with wallets sorted by address. Your chance per block is your bag divided by all eligible bags. Over many blocks, your expected share equals your share of the fees.</p>
+<h2 id="rules">5 · Rules</h2><ul><li><b>who</b> · ≥ 100,000 $NONCE at the block's time; pools, the curve and programs don't count.</li><li><b>tickets</b> · 1 token = 1 ticket, address order.</li><li><b>when</b> · a block rolls once it is 2 confirmations deep.</li><li><b>the pot</b> · every creator fee claimed since the previous roll.</li><li><b>the cap</b> · a pot is never worth more than 1% of the previous block's reward; anything above rolls on.</li><li><b>paid in</b> · WBTC, only at ≥ 97% of market value, otherwise the pot waits a block.</li><li><b>small pots</b> · under 0.002 SOL worth, the pot rolls into the next block.</li><li><b>one winner</b> · one wallet per block, any number of wins.</li><li><b>record</b> · every draw is published with its block, hash, roll, holder snapshot and payment.</li></ul>
+<h2 id="fair">6 · Why it's fair</h2><p>A block hash can't be known before the block is found, and nobody can choose it. The only party who could change a roll is the miner who found that block, by throwing the block away and mining another. That costs the block's whole reward: today the 3.125 BTC subsidy plus fees. The pot cap keeps every pot under 1% of that, so rerolling never pays. The keeper can't choose the winner either: the hash and the snapshot are both public, and anyone can recompute the result.</p>
+<h2 id="pot">7 · The pot</h2><p>Winners are paid in <b>WBTC</b>, mint <b>3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh</b>: Wormhole-bridged bitcoin on Solana. The home page reads its price from Jupiter and its mint and freeze authorities from the mint account.</p>
+<h2 id="record">8 · The record</h2><p>One row per rolled block: <b>height</b>, <b>hash</b>, <b>u</b>, <b>sats</b> paid, <b>winner</b>, <b>tx</b>, and a link to the holder snapshot used. Rolled-over pots are written too, with a note.</p>
+<h2 id="api">9 · Public API</h2><pre>GET /api/nonce?a=btc        latest blocks, fees, mempool, difficulty epoch, BTC price
+GET /api/nonce?a=block&amp;h=   one block by height: hash, pool, nonce, reward
+GET /api/nonce?a=wbtc       WBTC market + mint account
+GET /api/nonce?a=coin       $NONCE market, once the mint is set
+GET /api/nonce?a=draws      the last 48 draws and totals
+GET /api/nonce?a=config     launch state</pre>
+<h2 id="limits">10 · Limits</h2><ul><li>Each block is random. Small bags can go a long time without a win. No volume, no pot.</li><li>Blocks average about ten minutes but vary from a minute to over an hour.</li><li>The keeper is a server holding the creator key. It can't choose the winner; it does claim, swap and send.</li><li>WBTC depends on Wormhole and the bitcoin behind it.</li><li>Not affiliated with pump.fun, Jupiter, Wormhole or mempool.space. Not financial advice.</li></ul>
+</div></main>
+<footer><span>nonce · independent, not affiliated with pump.fun, Jupiter, Wormhole or mempool.space · not financial advice</span><span><a href="/">home</a> · <a href="/docs">docs</a> · <a href="/status">status</a></span></footer><button class="tbtn" id="tbtn">&gt;_ press /</button><div class="term glass" id="term"><div class="wt"><i></i><i></i><i></i><span>nonce@keeper:~</span><span class="r">esc to close</span></div><pre id="tout"></pre><form id="tf"><span>›</span><input id="tin" autocomplete="off" spellcheck="false" placeholder="type help"></form></div><script src="/assets/js/config.js"></script><script type="module" src="/assets/js/page.js"></script></body></html>

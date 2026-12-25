@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NONCE</title>
+<meta name="description" content="Bitcoin is the dice. Every Bitcoin block, one $NONCE holder takes the pot, weighted by bag, paid in BTC. The block hash decides, and anyone can check it.">
+<meta name="theme-color" content="#070605">
+<meta property="og:title" content="NONCE"><meta property="og:description" content="Every Bitcoin block picks a winner."><meta property="og:image" content="/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/is.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/mr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/nonce.css">
+<script>try{var q=new URLSearchParams(location.search);if(!sessionStorage.getItem("nonce:intro")&&!location.hash&&!q.has("nointro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("i")}catch(e){}</script>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three.module.js","three/addons/":"/assets/vendor/addons/"}}</script>
+</head>
+<body data-s="hero">
+<canvas id="world" aria-hidden="true"></canvas><div class="veil"></div>
+
+<div id="intro" hidden><div class="bk"></div>
+  <div class="ln" data-at=".08">Every ten minutes or so,</div><div class="ln" data-at=".32">Bitcoin finds a block.</div><div class="ln" data-at=".56">Its hash is the dice.</div>
+  <button class="tap" id="tap">tap for sound</button><button class="skip" id="skip">skip ›</button></div>
+
+<nav class="nav" id="nav">
+  <a class="logo" href="/" aria-label="nonce"><i></i>nonce</a>
+  <div class="links"><a href="#chain">The chain</a><a href="#roll">A roll</a><a href="#dice">Replay</a><a href="#odds">Your odds</a><a href="#fair">Why it's fair</a><a href="#pot">The pot</a><a href="#draws">Draws</a><a href="/docs">Docs</a></div>
+  <div class="nr"><span class="clock"><i class="dot"></i>block <span id="navTip">—</span></span>
+    <button class="snd" id="snd" aria-label="sound"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><svg class="of" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    <a class="btn p sm" id="navcta" href="#odds">Check your odds</a></div>
+</nav>
+
+<nav class="rail" id="rail"><a href="#top" data-for="top"><span>Top</span><i></i></a><a href="#chain" data-for="chain"><span>01 Chain</span><i></i></a><a href="#roll" data-for="roll"><span>02 A roll</span><i></i></a><a href="#dice" data-for="dice"><span>03 Replay</span><i></i></a><a href="#odds" data-for="odds"><span>04 Odds</span><i></i></a><a href="#fair" data-for="fair"><span>05 Fair</span><i></i></a><a href="#pot" data-for="pot"><span>06 Pot</span><i></i></a><a href="#draws" data-for="draws"><span>07 Draws</span><i></i></a><a href="#rules" data-for="rules"><span>08 Rules</span><i></i></a><a href="#faq" data-for="faq"><span>11 Questions</span><i></i></a></nav>
+
+<main>
+<section class="hero" id="top" data-s="hero">
+  <div class="wrap"><div class="half">
+    <div class="eye rv"><i class="dot"></i>A pump.fun coin on Solana · paid in BTC</div>
+    <h1 class="rv">Bitcoin is<br><em>the dice.</em></h1>
+    <p class="lead rv">Every Bitcoin block, one $NONCE holder takes the pot. The block's hash rolls, your bag is your odds, and the winner is paid in BTC. Nobody can roll again.</p>
+    <div class="cta rv"><a class="btn p" href="#odds">Check your odds</a><a class="btn g" href="#roll">Watch a roll</a></div>
+    <div class="rv"><div class="next"><span class="lbl">Next roll · block</span><span class="cd" id="nh">—</span></div><div class="note" id="since">waiting for Bitcoin…</div></div>
+  </div></div>
+  <div class="strip"><div><div class="k">BTC</div><div class="v" id="sBtc">—</div></div><div><div class="k">Last block</div><div class="v" id="sLast">—</div></div><div><div class="k">Rolls so far</div><div class="v" id="sRolls">—</div></div><div><div class="k">BTC paid out</div><div class="v" id="sOut">—</div></div></div>
+</section>
+
+<section class="sec" id="chain" data-s="chain" style="min-height:100vh;display:flex;align-items:center">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>01</b> Bitcoin, right now</div><h2 class="rv">Every block<br><em>is a roll.</em></h2></div><p class="rv">These are Bitcoin's latest blocks, read from mempool.space. Under each one is the number its hash rolls. The dashed block is the one being mined right now.</p></div>
+    <div class="chain rv" id="blocks"><div class="bk mine"><div class="h">—</div><div class="m">reading Bitcoin…</div></div></div>
+    <div class="strip5 rv"><div><div class="k">Height</div><div class="v" id="cTip">—</div></div><div><div class="k">Next block fee</div><div class="v" id="cFee">—</div></div><div><div class="k">Mempool</div><div class="v" id="cPool">—</div></div><div><div class="k">Avg block time</div><div class="v" id="cAvg">—</div></div><div><div class="k">Next halving</div><div class="v" id="cHalv">—</div></div></div>
+  </div>
+</section>
+
+<section class="pin" id="roll" data-s="roll" style="--h:640vh">
+  <div class="stick"><div class="wrap"><div class="half right">
+    <div class="eye"><b>02</b> One roll, step by step</div>
+    <div class="bar" id="rbar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="steps" id="rsteps">
+      <div class="step" data-i="0"><div class="min">01 · FOUND</div><h3>A miner finds a block.</h3><p>Somewhere a miner hits a hash below Bitcoin's target. Nobody chose it and nobody could have known it in advance. It's the only randomness NONCE uses.</p>
+        <div class="inst glass"><div class="row"><span>latest block</span><b id="r0a">—</b></div><div class="row"><span>found by</span><b id="r0b">—</b></div><div class="row"><span>its nonce</span><b id="r0c">—</b></div></div></div>
+      <div class="step" data-i="1"><div class="min">02 · CONFIRMED</div><h3>Two blocks deep.</h3><p>The keeper waits until one more block is built on top. A block that gets replaced never rolls, so a reorg can't change a result.</p>
+        <div class="inst glass"><div class="row"><span>a block rolls after</span><b>2 confirmations</b></div><div class="row"><span>rolling now</span><b id="r1a">—</b></div></div></div>
+      <div class="step" data-i="2"><div class="min">03 · SNAPSHOT</div><h3>Every holder, counted.</h3><p>Every $NONCE wallet with at least 100,000 tokens at the block's time is a ticket. Pools, the curve and programs aren't wallets, so they drop out. The list is sorted by address.</p>
+        <div class="inst glass"><div class="row"><span>minimum bag</span><b>100,000 NONCE</b></div><div class="row"><span>tickets</span><b>1 token = 1 ticket</b></div></div></div>
+      <div class="step" data-i="3"><div class="min">04 · ROLL</div><h3>The hash becomes a number.</h3><p>SHA-256 of the block hash. Its first 13 hex digits, divided by 16¹³, give a number between 0 and 1. Same block, same number, for anyone who checks.</p>
+        <div class="inst glass"><div class="hexl" id="r3a">—</div><div class="row" style="margin-top:10px"><span>roll</span><b id="r3b">—</b></div></div></div>
+      <div class="step" data-i="4"><div class="min">05 · WINNER</div><h3>One holder takes it.</h3><p>Lay every bag end to end in address order. The roll points at one token. Whoever holds that token wins the whole pot for this block.</p>
+        <div class="inst glass"><div class="row"><span>your chance</span><b>your bag ÷ all bags</b></div><div class="row"><span>winners per block</span><b>1</b></div></div></div>
+      <div class="step" data-i="5"><div class="min">06 · PAID</div><h3>Paid in BTC.</h3><p>The pot is every creator fee since the last roll. The keeper swaps it to WBTC through Jupiter and sends it to the winner, with the block height in the memo.</p>
+        <div class="inst glass"><div class="row"><span>paid in</span><b>WBTC on Solana</b></div><div class="row"><span>1 BTC now</span><b id="r5a">—</b></div><div class="row"><span>memo</span><b>nonce · block n</b></div></div></div>
+    </div>
+  </div></div></div>
+</section>
+
+<section class="sec" id="dice" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>03</b> Replay any block</div><h2 class="rv">Don't trust us.<br><em>Roll it yourself.</em></h2></div><p class="rv">Pick any Bitcoin block. This page reads its hash from mempool.space and does the same math the keeper does, right here in your browser.</p></div>
+    <div class="win glass rv"><div class="wt"><i></i><i></i><i></i><span>nonce://replay</span><span class="r" id="dAt">—</span></div>
+      <div class="dice"><div class="in">
+        <form class="plant" id="df" style="margin:0"><input class="inp" id="dh" inputmode="numeric" placeholder="Block height" autocomplete="off"><button class="btn p" type="submit">Roll it</button></form>
+        <div class="small"><button type="button" id="dTip">The latest block</button><button type="button" id="dRand">A random block</button><button type="button" id="dHalv">Block 840,000</button></div>
+        <div><div class="k">Block hash</div><div class="hexl" id="dHash">—</div></div>
+        <div><div class="k">sha256(block hash)</div><div class="hexl" id="dSha">—</div></div>
+      </div><div class="out">
+        <div class="k">The roll</div><div class="big" id="dU">—</div>
+        <div class="line" id="dLine"><div class="pin" id="dPin" style="left:0"></div><span class="lab" style="left:10px">0</span><span class="lab" style="right:10px">ALL ELIGIBLE TOKENS · ADDRESS ORDER · 1</span></div>
+        <div class="rows"><div><span>height</span><b id="dH2">—</b></div><div><span>mined by</span><b id="dPool">—</b></div><div><span>its nonce</span><b id="dNonce">—</b></div><div><span>lands on token</span><b id="dTok">—</b></div></div>
+        <p class="fine">"Lands on token" counts across all eligible tokens. Which wallet holds that token comes from the holder snapshot at that block, published with every draw once $NONCE is live.</p>
+      </div></div></div>
+  </div>
+</section>
+
+<section class="sec" id="odds" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>04</b> Your odds</div><h2 class="rv">Your bag is<br><em>your ticket.</em></h2></div><p class="rv">Bigger bag, bigger chance, every block. Over a day it averages out to your share of the fees; any single block can land on you.</p></div>
+    <div class="win glass rv"><div class="wt"><i></i><i></i><i></i><span>nonce://odds</span><span class="r" id="oLive">BTC —</span></div>
+      <div class="calc"><div class="in">
+        <div class="fld"><label>Your bag <b id="oBagL">—</b></label><input type="range" id="oBag" min="0" max="100" step="any" value="50"></div>
+        <div class="fld"><label>Share of supply that's eligible <b id="oEliL">60%</b></label><input type="range" id="oEli" min="10" max="95" value="60"></div>
+        <div class="fld"><label>Daily volume, your guess <b id="oVolL">—</b></label><input type="range" id="oVol" min="0" max="100" step="any" value="45"></div>
+        <div class="fld"><label>Creator fee per trade <b id="oFeeL">0.30% · the curve</b></label><input type="range" id="oFee" min="1" max="30" value="30"></div>
+      </div><div class="out">
+        <div class="k">Chance you win at least once today</div><div class="big" id="oDay">—</div>
+        <div class="rows"><div><span>odds per block</span><b id="oBlk">—</b></div><div><span>blocks per day, live</span><b id="oBpd">—</b></div><div><span>average pot per block</span><b id="oPot">—</b></div><div><span>expected wins per 30 days</span><b id="oWins">—</b></div><div><span>expected BTC per 30 days</span><b id="oExp">—</b></div></div>
+        <p class="fine">An estimate, not a promise. $NONCE hasn't traded yet, so volume is your guess. Blocks per day comes from Bitcoin's real average block time. Wins are random: expected values are averages over many blocks.</p>
+      </div></div></div>
+  </div>
+</section>
+
+<section class="sec" id="fair" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>05</b> Why it's fair</div><h2 class="rv">To roll again,<br><em>you'd burn a block.</em></h2></div><p class="rv">The only one who could change a roll is the miner who found the block, by throwing it away and hoping for a different one. That costs the whole block reward.</p></div>
+    <div class="cost">
+      <div class="glass rv"><div class="k">What the last block paid its miner</div><div class="bigm" id="fUsd">—</div><div class="v" id="fBtc" style="color:var(--fg2);font-size:15px">—</div>
+        <div class="rows" style="margin-top:20px"><div><span>subsidy</span><b>3.125 BTC</b></div><div><span>fees in that block</span><b id="fFees">—</b></div><div><span>block</span><b id="fH">—</b></div></div></div>
+      <div class="glass rv" style="display:flex;flex-direction:column;gap:14px"><div class="k">The cap that keeps it that way</div><p style="color:var(--fg2);font-size:16px">A pot can never be worth more than <b style="color:var(--fg)">1% of the last block's reward</b>. Anything above that rolls into the next block. Throwing a block away to reroll would always cost a miner at least 100× what they could win.</p>
+        <div class="rows"><div><span>pot cap right now</span><b id="fCap">—</b></div><div><span>no VRF, no oracle, no admin key</span><b>just the hash</b></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="pot" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>06</b> The pot</div><h2 class="rv">Paid in BTC,<br><em>on Solana.</em></h2></div><p class="rv">Winners get WBTC, Wormhole's bridged bitcoin on Solana. One WBTC is backed by one bitcoin locked by Wormhole. Read live from Jupiter and from the mint account.</p></div>
+    <div class="win glass rv"><div class="wt"><i></i><i></i><i></i><span>nonce://pot</span><span class="r" id="pAt">reading…</span></div>
+      <div class="gold"><div class="l">
+        <div class="tok"><i style="background:radial-gradient(circle at 35% 30%,#ffd9a0,#f7931a 50%,#8a3f04)"></i><div><b>Wrapped BTC</b><span>WBTC · Wormhole · on Solana</span></div></div>
+        <div class="k">Price · 1 WBTC</div><div class="big" id="pPx" style="font-size:60px">—</div>
+        <div style="margin-top:14px"><div class="chk" id="pMint"><i></i>mint authority —</div><div class="chk" id="pFrz"><i></i>freeze authority —</div></div>
+        <div class="addr">mint <a target="_blank" rel="noopener" href="https://solscan.io/token/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh">3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh</a></div>
+      </div><div class="grid2">
+        <div><div class="k">24h</div><div class="v" id="p24">—</div></div><div><div class="k">Liquidity</div><div class="v" id="pLiq">—</div></div><div><div class="k">Holders</div><div class="v" id="pHol">—</div></div>
+        <div><div class="k">Supply on Solana</div><div class="v" id="pSup">—</div></div><div><div class="k">1 sat</div><div class="v" id="pSat">—</div></div><div><div class="k">Current pot</div><div class="v" id="pPot">—</div></div>
+      </div></div></div>
+  </div>
+</section>
+
+<section class="sec" id="draws" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>07</b> The draws</div><h2 class="rv">Every roll,<br><em>in public.</em></h2></div><p class="rv">Each draw lists the block, its hash, the roll, the winner and the payment. Every row can be replayed above.</p></div>
+    <div class="win glass rv"><div class="wt"><i></i><i></i><i></i><span>nonce://draws.db</span><span class="r" id="lAt">—</span></div>
+      <table><thead><tr><th>Block</th><th>Roll</th><th class="hide-m">Pot</th><th>Winner</th><th>Proof</th></tr></thead><tbody id="lRows"><tr><td colspan="5"><div class="empty"><b>No rolls yet.</b>The first draw is the first Bitcoin block after $NONCE launches, once it's two blocks deep.</div></td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section class="sec" id="rules" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>08</b> The rules</div><h2 class="rv">Ten rules,<br><em>no exceptions.</em></h2></div><p class="rv">The keeper follows these for every block. Nothing else picks the winner.</p></div>
+    <div class="rules rv">
+      <div><span>01</span><b>Who</b><p>Every wallet holding at least 100,000 $NONCE at the block's time. Pools, the curve and programs don't count.</p></div>
+      <div><span>02</span><b>Tickets</b><p>One token is one ticket. Bags are laid end to end in address order.</p></div>
+      <div><span>03</span><b>The dice</b><p>sha256(block hash). First 13 hex digits ÷ 16¹³ = the roll, between 0 and 1.</p></div>
+      <div><span>04</span><b>When</b><p>A block rolls once it's 2 confirmations deep. Replaced blocks never roll.</p></div>
+      <div><span>05</span><b>The pot</b><p>Every creator fee claimed since the previous roll.</p></div>
+      <div><span>06</span><b>The cap</b><p>A pot is never worth more than 1% of the last block reward. The rest rolls on.</p></div>
+      <div><span>07</span><b>Paid in</b><p>WBTC via Jupiter, only at 97% of market value or better. Otherwise the pot waits a block.</p></div>
+      <div><span>08</span><b>Small pots</b><p>Under 0.002 SOL worth, the pot rolls into the next block. Never dropped.</p></div>
+      <div><span>09</span><b>One winner</b><p>One wallet per block. A wallet can win any number of blocks.</p></div>
+      <div><span>10</span><b>Record</b><p>Every draw published with block, hash, roll, snapshot and payment. Memo: nonce · block n.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="hood" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>09</b> Under the hood</div><h2 class="rv">Who does<br><em>what.</em></h2></div><p class="rv">Bitcoin rolls. Solana pays. One keeper in between, every move public.</p></div>
+    <div class="win glass rv"><div class="wt"><i></i><i></i><i></i><span>nonce://keeper</span></div>
+      <table><thead><tr><th>Step</th><th>What happens</th><th class="hide-m">Uses</th><th>Checked</th></tr></thead><tbody>
+        <tr><td><b>found</b></td><td>See the new Bitcoin block</td><td class="hide-m">mempool.space</td><td>height and hash</td></tr>
+        <tr><td><b>wait</b></td><td>Wait for 2 confirmations</td><td class="hide-m">Bitcoin</td><td>block still in the chain</td></tr>
+        <tr><td><b>claim</b></td><td>Claim the creator fees</td><td class="hide-m">pump.fun · PumpSwap</td><td>pot ≤ 1% of block reward</td></tr>
+        <tr><td><b>count</b></td><td>Snapshot every holder</td><td class="hide-m">Solana RPC</td><td>off-curve owners dropped</td></tr>
+        <tr><td><b>roll</b></td><td>sha256 of the hash → winner</td><td class="hide-m">the keeper</td><td>anyone can replay it</td></tr>
+        <tr><td><b>pay</b></td><td>Swap to WBTC, send, record</td><td class="hide-m">Jupiter · SPL · Memo</td><td>≥ 97% of market value</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="sec" id="not" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>10</b> What it is not</div><h2 class="rv">Plain<br><em>limits.</em></h2></div><p class="rv">Read these before you buy.</p></div>
+    <div class="nots">
+      <div class="glass rv"><b>Not a promise of winning.</b><p>Each block is a roll. Small bags can go a long time without a win. No volume means no pot.</p></div>
+      <div class="glass rv"><b>Blocks don't keep time.</b><p>Bitcoin averages about ten minutes a block, but a gap can be one minute or over an hour.</p></div>
+      <div class="glass rv"><b>The keeper is trusted.</b><p>It's a server holding the creator key. It can't pick the winner, but it does claim, swap and send.</p></div>
+      <div class="glass rv"><b>WBTC is bridged.</b><p>Its value depends on Wormhole and the bitcoin behind it. It isn't native BTC.</p></div>
+      <div class="glass rv"><b>Not affiliated.</b><p>Not affiliated with pump.fun, Jupiter, Wormhole or mempool.space.</p></div>
+      <div class="glass rv"><b>Not financial advice.</b><p>A memecoin with a dice roll is still a memecoin. Only use money you can lose.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" data-s="wide">
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>11</b> Questions</div><h2 class="rv">Asked<br><em>often.</em></h2></div><p class="rv">More in the <a href="/docs" style="text-decoration:underline;text-underline-offset:4px">docs</a>.</p></div>
+    <div class="faq rv">
+      <details><summary>Do I need to claim anything?</summary><p>No. Hold at least 100,000 $NONCE in a normal wallet. If a block lands on you, WBTC arrives in that wallet.</p></details>
+      <details><summary>Why not a random number service?</summary><p>Those need you to trust whoever runs them. A Bitcoin block hash costs real energy to make, nobody can know it in advance, and anyone can read it.</p></details>
+      <details><summary>Can a miner cheat?</summary><p>Only by throwing away a valid block, which costs them its whole reward. The pot is capped at 1% of that, so it never pays.</p></details>
+      <details><summary>Can the keeper cheat?</summary><p>It can't pick the winner: the block hash and the holder snapshot decide, and both are public. It could refuse to pay, which the public record would show.</p></details>
+      <details><summary>Does a bigger bag always win?</summary><p>No. A bigger bag wins more often. Any single block can land on any eligible wallet.</p></details>
+      <details><summary>Why 100,000?</summary><p>So every ticket is a real holder and the snapshot stays small enough to publish with every draw.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end" id="end" data-s="close"><div class="wrap">
+  <h2 class="rv">Hold a bag.<br><em>Let Bitcoin roll.</em></h2>
+  <div class="cta rv"><a class="btn p" id="endcta" href="#odds">Check your odds</a><a class="btn g" href="#top" id="again">Watch it again</a></div>
+</div></section>
+</main>
+<footer><span>nonce · independent, not affiliated with pump.fun, Jupiter, Wormhole or mempool.space · not financial advice</span><span><a href="/docs">docs</a> · <a href="/status">status</a> · <a href="#top">back to the top ↑</a></span></footer>
+
+<button class="tbtn" id="tbtn">&gt;_ press /</button>
+<div class="term glass" id="term"><div class="wt"><i></i><i></i><i></i><span>nonce@keeper:~</span><span class="r">esc to close</span></div><pre id="tout"></pre><form id="tf"><span>›</span><input id="tin" autocomplete="off" spellcheck="false" placeholder="type help"></form></div>
+<div class="toast glass" id="toast"></div>
+<script src="/assets/js/config.js"></script>
+<script type="module" src="/assets/js/home.js"></script>
+</body>
+</html>
